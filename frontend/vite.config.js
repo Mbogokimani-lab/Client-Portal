@@ -11,6 +11,9 @@ export default defineConfig({
         target: 'https://clientportalproduction.up.railway.app',
         changeOrigin: true,
       },
+      },
     },
+    build: {
+      outDir: 'dist', // Vercel will serve from this
   },
 })
