@@ -623,7 +623,7 @@ const ManageInvoices = () => {
                         </button>
                       )}
                       <button
-                        onClick={() => window.open(`/api/invoices/${invoice._id}/download`, '_blank')}
+                        onClick={() => window.open(`https://clientportalproduction.up.railway.app/api/invoices/${invoice._id}/download`, '_blank')}
                         className="text-gray-600 hover:text-gray-900"
                         title="Download PDF"
                       >

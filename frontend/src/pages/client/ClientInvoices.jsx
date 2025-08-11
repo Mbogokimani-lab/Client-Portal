@@ -26,7 +26,7 @@ const ClientInvoices = () => {
 
   const fetchInvoices = async () => {
     try {
-      const response = await axios.get('/api/invoices');
+      const response = await axios.get('https://clientportalproduction.up.railway.app/api/invoices');
       setInvoices(response.data.invoices || []);
     } catch (error) {
       console.error('Error fetching invoices:', error);
@@ -39,7 +39,7 @@ const ClientInvoices = () => {
 
   const handleDownloadInvoice = async (invoiceId) => {
     try {
-      const response = await axios.get(`/api/invoices/${invoiceId}/download`, {
+      const response = await axios.get(`https://clientportalproduction.up.railway.app/api/invoices/${invoiceId}/download`, {
         responseType: 'blob'
       });
       

@@ -23,7 +23,7 @@ const ClientDashboard = () => {
 
   const fetchDashboardData = async () => {
     try {
-      const response = await axios.get('/api/dashboard');
+      const response = await axios.get('https://clientportalproduction.up.railway.app/api/dashboard');
       console.log('Dashboard API response:', response.data); // Debug log
       // The API returns { dashboardData: { ... } }, so we need to extract dashboardData
       setDashboardData(response.data.dashboardData);

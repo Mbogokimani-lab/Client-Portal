@@ -29,7 +29,7 @@ const AdminDashboard = () => {
 
   const fetchDashboardData = async () => {
     try {
-      const response = await axios.get(`/api/dashboard?period=${selectedPeriod}`);
+      const response = await axios.get(`https://clientportalproduction.up.railway.app/api/dashboard?period=${selectedPeriod}`);
       // The backend returns { dashboardData: {...} }
       setDashboardData(response.data.dashboardData);
     } catch (error) {

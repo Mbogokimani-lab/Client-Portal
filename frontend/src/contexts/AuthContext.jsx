@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       if (token) {
         try {
-          const response = await axios.get('/api/auth/me');
+          const response = await axios.get('https://clientportalproduction.up.railway.app/api/auth/me');
           setUser(response.data);
         } catch (error) {
           console.error('Auth check failed:', error);
@@ -74,7 +74,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const response = await axios.post('/api/auth/login', { email, password });
+      const response = await axios.post('https://clientportalproduction.up.railway.app/api/auth/login', { email, password });
       const { token: newToken, user: userData } = response.data;
 
       localStorage.setItem('token', newToken);
@@ -92,7 +92,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (userData) => {
     try {
-      const response = await axios.post('/api/auth/register', userData);
+      const response = await axios.post('https://clientportalproduction.up.railway.app/api/auth/register', userData);
       const { token: newToken, user: newUser } = response.data;
 
       localStorage.setItem('token', newToken);
@@ -117,7 +117,7 @@ export const AuthProvider = ({ children }) => {
 
   const updateProfile = async (profileData) => {
     try {
-      const response = await axios.put('/api/auth/profile', profileData);
+      const response = await axios.put('https://clientportalproduction.up.railway.app/api/auth/profile', profileData);
       setUser(response.data);
       toast.success('Profile updated successfully');
       return { success: true };
@@ -130,7 +130,7 @@ export const AuthProvider = ({ children }) => {
 
   const changePassword = async (currentPassword, newPassword) => {
     try {
-      await axios.post('/api/auth/change-password', {
+      await axios.post('https://clientportalproduction.up.railway.app/api/auth/change-password', {
         currentPassword,
         newPassword
       });
@@ -145,7 +145,7 @@ export const AuthProvider = ({ children }) => {
 
   const forgotPassword = async (email) => {
     try {
-      await axios.post('/api/auth/forgot-password', { email });
+      await axios.post('https://clientportalproduction.up.railway.app/api/auth/forgot-password', { email });
       toast.success('If an account with that email exists, a password reset link has been sent.');
       return { success: true };
     } catch (error) {
@@ -157,7 +157,7 @@ export const AuthProvider = ({ children }) => {
 
   const resetPassword = async (token, newPassword) => {
     try {
-      await axios.post('/api/auth/reset-password', { token, newPassword });
+      await axios.post('https://clientportalproduction.up.railway.app/api/auth/reset-password', { token, newPassword });
       toast.success('Password has been reset successfully');
       return { success: true };
     } catch (error) {

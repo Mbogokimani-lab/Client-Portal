@@ -44,7 +44,7 @@ const ManageProjects = () => {
 
   const fetchProjects = async () => {
     try {
-      const response = await axios.get('/api/projects');
+      const response = await axios.get('https://clientportalproduction.up.railway.app/api/projects');
       setProjects(response.data.projects || []);
     } catch (error) {
       console.error('Error fetching projects:', error);
@@ -56,7 +56,7 @@ const ManageProjects = () => {
 
   const fetchClients = async () => {
     try {
-      const response = await axios.get('/api/users/clients');
+      const response = await axios.get('https://clientportalproduction.up.railway.app/api/users/clients');
       setClients(response.data.clients || []);
     } catch (error) {
       console.error('Error fetching clients:', error);
@@ -138,7 +138,7 @@ const ManageProjects = () => {
     };
     
     try {
-      const response = await axios.post('/api/projects', projectData);
+      const response = await axios.post('https://clientportalproduction.up.railway.app/api/projects', projectData);
       setShowCreateModal(false);
       setFormData({
         name: '',
@@ -161,7 +161,7 @@ const ManageProjects = () => {
   const handleEditProject = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.put(`/api/projects/${selectedProject._id}`, formData);
+      const response = await axios.put(`https://clientportalproduction.up.railway.app/api/projects/${selectedProject._id}`, formData);
       setShowEditModal(false);
       setSelectedProject(null);
       fetchProjects();
@@ -175,7 +175,7 @@ const ManageProjects = () => {
   const handleDeleteProject = async (projectId) => {
     if (window.confirm('Are you sure you want to delete this project?')) {
       try {
-        await axios.delete(`/api/projects/${projectId}`);
+        await axios.delete(`https://clientportalproduction.up.railway.app/api/projects/${projectId}`);
         fetchProjects();
         toast.success('Project deleted successfully');
       } catch (error) {

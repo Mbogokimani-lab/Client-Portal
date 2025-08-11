@@ -37,7 +37,7 @@ const FileManager = () => {
 
   const fetchFiles = async () => {
     try {
-      const response = await axios.get('/api/files/');
+      const response = await axios.get('https://clientportalproduction.up.railway.app/api/files/');
       console.log('Fetched files data:', response.data);
       setFiles(response.data);
     } catch (error) {
@@ -49,7 +49,7 @@ const FileManager = () => {
 
   const fetchProjects = async () => {
     try {
-      const response = await axios.get('/api/projects');
+      const response = await axios.get('https://clientportalproduction.up.railway.app/api/projects');
       setProjects(response.data.projects || []);
     } catch (error) {
       console.error('Failed to fetch projects');
@@ -107,7 +107,7 @@ const FileManager = () => {
     formData.append('description', uploadData.description);
 
     try {
-      const response = await axios.post('/api/files/', formData, {
+      const response = await axios.post('https://clientportalproduction.up.railway.app/api/files/', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -137,7 +137,7 @@ const FileManager = () => {
   const handleDeleteFile = async (fileId) => {
     if (window.confirm('Are you sure you want to delete this file?')) {
       try {
-        await axios.delete(`/api/files/${fileId}`);
+        await axios.delete(`https://clientportalproduction.up.railway.app/api/files/${fileId}`);
         setFiles(files.filter(file => file._id !== fileId));
         toast.success('File deleted successfully');
       } catch (error) {
@@ -148,7 +148,7 @@ const FileManager = () => {
 
   const handleDownload = async (file) => {
     try {
-      const response = await axios.get(`/api/files/${file._id}/download`);
+      const response = await axios.get(`https://clientportalproduction.up.railway.app/api/files/${file._id}/download`);
 
       // The backend returns a JSON response with download URL
       if (response.data.downloadUrl) {
