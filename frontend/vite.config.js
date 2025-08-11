@@ -11,9 +11,23 @@ export default defineConfig({
         target: 'https://clientportalproduction.up.railway.app',
         changeOrigin: true,
       },
-      },
     },
-    build: {
-      outDir: 'dist', // Vercel will serve from this
   },
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+          router: ['react-router-dom'],
+          charts: ['recharts'],
+          utils: ['axios', 'jspdf', 'xlsx']
+        }
+      }
+    }
+  },
+  define: {
+    'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'production')
+  }
 })
