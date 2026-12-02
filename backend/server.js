@@ -16,25 +16,45 @@ const statisticsRoutes = require('./routes/statistics');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const allowedOrigins = (process.env.CORS_ORIGINS || '')
-  .split(',')
-  .map(origin => origin.trim())
-  .filter(Boolean);
+const normalizeOrigin = (origin) => {
+  try {
+    return new URL(origin).origin;
+  } catch {
+    return origin.replace(/\/+$/, '');
+  }
+};
 
+const allowedOrigins = new Set([
+  'https://clientportal-evo.vercel.app',
+  process.env.FRONTEND_URL,
+  ...(process.env.CORS_ORIGINS || '').split(',')
+]
+  .filter(Boolean)
+  .map(origin => normalizeOrigin(origin.trim())));
 
-// Security middleware
-app.use(helmet());
-app.use(cors({
+const localOrigins = new Set([
+  'http://localhost:5173',
+  'http://localhost:3000'
+]);
+
+const corsOptions = {
   origin: (origin, callback) => {
-    const localOrigins = ['http://localhost:5173', 'http://localhost:3000', 'https://clientportal-evo.vercel.app/'];
-    if (!origin || allowedOrigins.includes(origin) ||
-      (process.env.NODE_ENV !== 'production' && localOrigins.includes(origin))) {
+    const requestOrigin = origin && normalizeOrigin(origin);
+    if (!origin || allowedOrigins.has(requestOrigin) ||
+      (process.env.NODE_ENV !== 'production' && localOrigins.has(requestOrigin))) {
       return callback(null, true);
     }
     return callback(new Error('Origin is not allowed by CORS'));
   },
-  credentials: true
-}));
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 204
+};
+
+// Security middleware
+app.use(helmet());
+app.options('*', cors(corsOptions));
+app.use(cors(corsOptions));
 
 // Rate limiting
 const limiter = rateLimit({
