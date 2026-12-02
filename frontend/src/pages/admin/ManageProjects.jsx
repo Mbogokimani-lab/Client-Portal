@@ -13,6 +13,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import ProjectComments from '../../components/projects/ProjectComments';
 
 const ManageProjects = () => {
   const { user } = useAuth();
@@ -204,6 +205,15 @@ const ManageProjects = () => {
   const openViewModal = (project) => {
     setSelectedProject(project);
     setShowViewModal(true);
+  };
+
+  const updateProjectComments = (projectId, comments) => {
+    setProjects(currentProjects => currentProjects.map(project =>
+      project._id === projectId ? { ...project, comments } : project
+    ));
+    setSelectedProject(currentProject =>
+      currentProject?._id === projectId ? { ...currentProject, comments } : currentProject
+    );
   };
 
   if (loading) {
@@ -742,7 +752,7 @@ const ManageProjects = () => {
       {/* View Project Modal */}
       {showViewModal && selectedProject && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
-          <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl">
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl">
             <div className="p-6">
               <h3 className="text-lg font-medium text-gray-900 mb-4">Project Details</h3>
               <div className="space-y-4">
@@ -802,6 +812,13 @@ const ManageProjects = () => {
                   <label className="block text-sm font-medium text-gray-700">Budget</label>
                   <p className="mt-1 text-sm text-gray-900">{formatCurrency(selectedProject.budget)}</p>
                 </div>
+              </div>
+              <div className="mt-6 border-t border-gray-200 pt-5">
+                <ProjectComments
+                  projectId={selectedProject._id}
+                  comments={selectedProject.comments}
+                  onCommentsChange={(comments) => updateProjectComments(selectedProject._id, comments)}
+                />
               </div>
               <div className="flex justify-end mt-6">
                 <button

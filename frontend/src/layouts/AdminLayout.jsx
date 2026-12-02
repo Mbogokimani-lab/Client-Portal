@@ -11,7 +11,6 @@ import {
   LogOut,
   Menu,
   X,
-  Bell,
   ChevronDown,
   BarChart3,
   Search
@@ -23,6 +22,7 @@ import ManageInvoices from '../pages/admin/ManageInvoices';
 import FileManager from '../pages/admin/FileManager';
 import AdminSettings from '../pages/admin/AdminSettings';
 import Statistics from '../pages/admin/Statistics';
+import NotificationMenu from '../components/ui/NotificationMenu';
 
 const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -155,10 +155,7 @@ const AdminLayout = () => {
               </div>
 
               {/* Notifications */}
-              <button className="p-2 text-gray-400 hover:text-gray-500 relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-danger-400"></span>
-              </button>
+              <NotificationMenu />
 
               {/* Profile dropdown */}
               <div className="relative">

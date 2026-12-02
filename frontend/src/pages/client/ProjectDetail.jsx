@@ -13,12 +13,12 @@ import {
   Download,
   Upload,
   Plus,
-  Send,
   Eye,
   Trash2
 } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import ProjectComments from '../../components/projects/ProjectComments';
 
 const ProjectDetail = () => {
   const { id } = useParams();
@@ -26,7 +26,6 @@ const ProjectDetail = () => {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
-  const [newComment, setNewComment] = useState('');
   const [uploadingFile, setUploadingFile] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
 
@@ -38,7 +37,7 @@ const ProjectDetail = () => {
     try {
       setLoading(true);
       const response = await axios.get(`/api/projects/${id}`);
-      setProject(response.data);
+      setProject(response.data.project);
     } catch (error) {
       console.error('Error fetching project:', error);
       toast.error('Failed to load project details');
@@ -71,25 +70,6 @@ const ProjectDetail = () => {
       toast.error('Failed to upload file');
     } finally {
       setUploadingFile(false);
-    }
-  };
-
-  const handleAddComment = async () => {
-    if (!newComment.trim()) {
-      toast.error('Please enter a comment');
-      return;
-    }
-
-    try {
-      await axios.post(`/api/projects/${id}/comments`, {
-        content: newComment
-      });
-      toast.success('Comment added successfully');
-      setNewComment('');
-      fetchProject(); // Refresh project data
-    } catch (error) {
-      console.error('Error adding comment:', error);
-      toast.error('Failed to add comment');
     }
   };
 
@@ -490,55 +470,11 @@ const ProjectDetail = () => {
 
           {/* Comments Tab */}
           {activeTab === 'comments' && (
-            <div className="space-y-6">
-              <div className="flex gap-3">
-                <input
-                  type="text"
-                  value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
-                  placeholder="Add a comment..."
-                  className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button
-                  onClick={handleAddComment}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
-                >
-                  <Send className="w-4 h-4" />
-                  Send
-                </button>
-              </div>
-
-              {project.comments && project.comments.length > 0 ? (
-                <div className="space-y-4">
-                  {project.comments.map((comment, index) => (
-                    <div key={index} className="border border-gray-200 rounded-lg p-4">
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                            <span className="text-sm font-medium text-blue-600">
-                              {comment.user?.name?.charAt(0) || 'U'}
-                            </span>
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">{comment.user?.name || 'Unknown User'}</h4>
-                            <p className="text-sm text-gray-500">
-                              {new Date(comment.createdAt).toLocaleString()}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <p className="text-gray-700 ml-11">{comment.content}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-8">
-                  <MessageSquare className="mx-auto h-12 w-12 text-gray-400" />
-                  <h3 className="mt-2 text-sm font-medium text-gray-900">No comments</h3>
-                  <p className="mt-1 text-sm text-gray-500">Be the first to add a comment to this project.</p>
-                </div>
-              )}
-            </div>
+            <ProjectComments
+              projectId={project._id}
+              comments={project.comments}
+              onCommentsChange={(comments) => setProject(current => ({ ...current, comments }))}
+            />
           )}
         </div>
       </div>

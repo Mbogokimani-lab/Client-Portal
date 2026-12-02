@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 
 const ClientInvoices = () => {
   const [invoices, setInvoices] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
@@ -26,12 +27,17 @@ const ClientInvoices = () => {
 
   const fetchInvoices = async () => {
     try {
-      const response = await axios.get('/api/invoices');
-      setInvoices(response.data.invoices || []);
+      const [invoiceResponse, projectResponse] = await Promise.all([
+        axios.get('/api/invoices'),
+        axios.get('/api/projects')
+      ]);
+      setInvoices(invoiceResponse.data.invoices || []);
+      setProjects(projectResponse.data.projects || []);
     } catch (error) {
-      console.error('Error fetching invoices:', error);
-      toast.error('Failed to load invoices');
+      console.error('Error fetching invoice and project totals:', error);
+      toast.error('Failed to load invoice and project totals');
       setInvoices([]);
+      setProjects([]);
     } finally {
       setLoading(false);
     }
@@ -95,11 +101,11 @@ const ClientInvoices = () => {
     return matchesStatus && matchesSearch;
   });
 
-  const totalAmount = filteredInvoices.reduce((sum, invoice) => sum + invoice.total, 0);
-  const paidAmount = filteredInvoices
+  const totalAmount = projects.reduce((sum, project) => sum + (Number(project.budget) || 0), 0);
+  const paidAmount = invoices
     .filter(invoice => invoice.status === 'paid')
-    .reduce((sum, invoice) => sum + invoice.total, 0);
-  const pendingAmount = totalAmount - paidAmount;
+    .reduce((sum, invoice) => sum + (Number(invoice.total) || 0), 0);
+  const pendingAmount = Math.max(totalAmount - paidAmount, 0);
 
   if (loading) {
     return (
@@ -130,7 +136,7 @@ const ClientInvoices = () => {
               <DollarSign className="h-6 w-6 text-blue-600" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Total Amount</p>
+              <p className="text-sm font-medium text-gray-600">Total Project Budget</p>
               <p className="text-2xl font-bold text-gray-900">{formatCurrency(totalAmount)}</p>
             </div>
           </div>
@@ -154,7 +160,7 @@ const ClientInvoices = () => {
               <Clock className="h-6 w-6 text-yellow-600" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Pending Amount</p>
+              <p className="text-sm font-medium text-gray-600">Remaining Balance</p>
               <p className="text-2xl font-bold text-gray-900">{formatCurrency(pendingAmount)}</p>
             </div>
           </div>

@@ -178,6 +178,14 @@ router.get('/notifications', authenticateToken, async (req, res) => {
     if (req.user.role === 'admin') {
       // Admins can see system-wide notifications
       query = { $or: [{ user: req.user._id }, { user: { $exists: false } }] };
+    } else {
+      const projectIds = await Project.find({ clientId: req.user._id }).distinct('_id');
+      query = {
+        $or: [
+          { user: req.user._id },
+          { entityType: 'Project', entityId: { $in: projectIds } }
+        ]
+      };
     }
 
     const notifications = await Activity.find(query)

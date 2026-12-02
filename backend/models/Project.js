@@ -55,6 +55,41 @@ const RequiredFileSchema = new mongoose.Schema({
   }
 });
 
+const CommentReplySchema = new mongoose.Schema({
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  },
+  content: {
+    type: String,
+    required: [true, 'Reply content is required'],
+    trim: true,
+    maxlength: [1000, 'Reply cannot be more than 1000 characters']
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
+const CommentReactionSchema = new mongoose.Schema({
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  },
+  type: {
+    type: String,
+    enum: ['like'],
+    default: 'like'
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
 const CommentSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -70,7 +105,9 @@ const CommentSchema = new mongoose.Schema({
   createdAt: {
     type: Date,
     default: Date.now
-  }
+  },
+  replies: [CommentReplySchema],
+  reactions: [CommentReactionSchema]
 });
 
 const ProjectSchema = new mongoose.Schema({

@@ -9,7 +9,6 @@ import {
   LogOut,
   Menu,
   X,
-  Bell,
   ChevronDown
 } from 'lucide-react';
 import ClientDashboard from '../pages/client/ClientDashboard';
@@ -17,6 +16,7 @@ import ClientProjects from '../pages/client/ClientProjects';
 import ClientInvoices from '../pages/client/ClientInvoices';
 import ClientProfile from '../pages/client/ClientProfile';
 import ProjectDetail from '../pages/client/ProjectDetail';
+import NotificationMenu from '../components/ui/NotificationMenu';
 
 const ClientLayout = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -81,12 +81,9 @@ const ClientLayout = () => {
             </div>
 
             {/* Right side - Profile and Mobile menu button */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 sm:space-x-4">
               {/* Notifications */}
-              <button className="p-2 text-gray-400 hover:text-gray-500 relative">
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-0 right-0 block h-2 w-2 rounded-full bg-danger-400"></span>
-              </button>
+              <NotificationMenu />
 
               {/* Profile dropdown */}
               <div className="relative">
@@ -175,7 +172,7 @@ const ClientLayout = () => {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+      <main className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
         <Routes>
           <Route path="/dashboard" element={<ClientDashboard />} />
           <Route path="/projects" element={<ClientProjects />} />

@@ -14,6 +14,7 @@ import {
   Download
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import ProjectComments from '../../components/projects/ProjectComments';
 
 const ClientProjects = () => {
   const [projects, setProjects] = useState([]);
@@ -21,7 +22,6 @@ const ClientProjects = () => {
   const [selectedProject, setSelectedProject] = useState(null);
   const [showProjectModal, setShowProjectModal] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
-  const [newComment, setNewComment] = useState('');
 
   useEffect(() => {
     fetchProjects();
@@ -60,20 +60,13 @@ const ClientProjects = () => {
     }
   };
 
-  const handleAddComment = async (projectId) => {
-    if (!newComment.trim()) return;
-
-    try {
-      await axios.post(`/api/projects/${projectId}/comments`, {
-        content: newComment
-      });
-      toast.success('Comment added successfully');
-      setNewComment('');
-      fetchProjects(); // Refresh to show new comment
-    } catch (error) {
-      console.error('Error adding comment:', error);
-      toast.error('Failed to add comment');
-    }
+  const updateProjectComments = (projectId, comments) => {
+    setProjects(currentProjects => currentProjects.map(project =>
+      project._id === projectId ? { ...project, comments } : project
+    ));
+    setSelectedProject(currentProject =>
+      currentProject?._id === projectId ? { ...currentProject, comments } : currentProject
+    );
   };
 
   const getStatusColor = (status) => {
@@ -317,44 +310,11 @@ const ClientProjects = () => {
               </div>
 
               {/* Comments */}
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Comments & Updates</h3>
-                <div className="space-y-3 mb-4">
-                  {selectedProject.comments?.map((comment, index) => (
-                    <div key={index} className="p-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-start space-x-3">
-                        <div className="p-2 bg-primary-100 rounded-full">
-                          <MessageSquare className="h-4 w-4 text-primary-600" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-sm text-gray-900">{comment.content}</p>
-                          <p className="text-xs text-gray-500 mt-1">
-                            {comment.userId?.name || 'Admin'} • {new Date(comment.createdAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                
-                {/* Add Comment */}
-                <div className="flex space-x-2">
-                  <input
-                    type="text"
-                    value={newComment}
-                    onChange={(e) => setNewComment(e.target.value)}
-                    placeholder="Add a comment or question..."
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                  <button
-                    onClick={() => handleAddComment(selectedProject._id)}
-                    disabled={!newComment.trim()}
-                    className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
-                  >
-                    Send
-                  </button>
-                </div>
-              </div>
+              <ProjectComments
+                projectId={selectedProject._id}
+                comments={selectedProject.comments}
+                onCommentsChange={(comments) => updateProjectComments(selectedProject._id, comments)}
+              />
             </div>
           </div>
         </div>

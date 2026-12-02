@@ -23,11 +23,15 @@ router.get('/', authenticateToken, async (req, res) => {
       projects = await Project.find()
         .populate('clientId', 'name email company')
         .populate('assignedTo', 'name email')
+        .populate('comments.user', 'name email')
+        .populate('comments.replies.user', 'name email')
         .sort({ createdAt: -1 });
     } else {
       // Client gets only their projects
       projects = await Project.find({ clientId: req.user._id })
         .populate('assignedTo', 'name email')
+        .populate('comments.user', 'name email')
+        .populate('comments.replies.user', 'name email')
         .sort({ createdAt: -1 });
     }
 
@@ -46,7 +50,8 @@ router.get('/:id', authenticateToken, requireProjectAccess, async (req, res) => 
     const project = await Project.findById(req.params.id)
       .populate('clientId', 'name email company phone')
       .populate('assignedTo', 'name email')
-      .populate('comments.user', 'name email');
+      .populate('comments.user', 'name email')
+      .populate('comments.replies.user', 'name email');
 
     if (!project) {
       return res.status(404).json({ message: 'Project not found' });
@@ -80,6 +85,10 @@ router.post('/', [
   body('dueDate')
     .isISO8601()
     .withMessage('Valid due date is required'),
+  body('status')
+    .optional()
+    .isIn(['planning', 'in-progress', 'awaiting-client', 'review', 'completed', 'on-hold'])
+    .withMessage('Invalid status'),
   body('budget')
     .optional()
     .isFloat({ min: 0 })
@@ -103,6 +112,7 @@ router.post('/', [
       name, 
       clientId, 
       description, 
+      status,
       dueDate, 
       budget, 
       priority,
@@ -115,6 +125,8 @@ router.post('/', [
       name,
       clientId,
       description,
+      status: status || 'planning',
+      ...(status === 'completed' ? { progress: 100, completedDate: new Date() } : {}),
       dueDate,
       budget,
       priority,
@@ -212,8 +224,10 @@ router.put('/:id', [
       if (req.body.progress !== undefined) {
         updateFields.progress = Number(req.body.progress);
         if (updateFields.progress === 100) {
-          updateFields.status = 'completed';
-          updateFields.completedDate = project.completedDate || new Date();
+          if (!req.body.status) updateFields.status = 'completed';
+          updateFields.completedDate = updateFields.status === 'completed'
+            ? (project.completedDate || new Date())
+            : null;
         } else {
           if (updateFields.status === 'completed' || (!req.body.status && project.status === 'completed')) {
             updateFields.status = 'in-progress';
@@ -475,6 +489,7 @@ router.post('/:id/comments', [
 
     // Populate user details for the new comment
     await project.populate('comments.user', 'name email');
+    await project.populate('comments.replies.user', 'name email');
 
     // Log activity
     await Activity.log({
@@ -496,6 +511,89 @@ router.post('/:id/comments', [
   } catch (error) {
     console.error('Comment addition error:', error);
     res.status(500).json({ message: 'Server error adding comment' });
+  }
+});
+
+router.post('/:id/comments/:commentId/replies', [
+  authenticateToken,
+  requireProjectAccess,
+  body('content')
+    .trim()
+    .isLength({ min: 1, max: 1000 })
+    .withMessage('Reply must be between 1 and 1000 characters')
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: 'Validation failed',
+        errors: errors.array()
+      });
+    }
+
+    const project = req.project;
+    const comment = project.comments.id(req.params.commentId);
+    if (!comment) {
+      return res.status(404).json({ message: 'Comment not found' });
+    }
+
+    comment.replies.push({ user: req.user._id, content: req.body.content });
+    await project.save();
+    await project.populate('comments.user', 'name email');
+    await project.populate('comments.replies.user', 'name email');
+
+    await Activity.log({
+      user: req.user._id,
+      action: 'comment_added',
+      entityType: 'Project',
+      entityId: project._id,
+      description: `Reply added to a comment on project "${project.name}"`,
+      ipAddress: req.ip,
+      userAgent: req.get('User-Agent')
+    });
+
+    res.json({
+      message: 'Reply added successfully',
+      project
+    });
+  } catch (error) {
+    console.error('Comment reply error:', error);
+    res.status(500).json({ message: 'Server error adding reply' });
+  }
+});
+
+router.post('/:id/comments/:commentId/reactions', [
+  authenticateToken,
+  requireProjectAccess
+], async (req, res) => {
+  try {
+    const project = req.project;
+    const comment = project.comments.id(req.params.commentId);
+    if (!comment) {
+      return res.status(404).json({ message: 'Comment not found' });
+    }
+
+    const userId = req.user._id.toString();
+    const reactionIndex = comment.reactions.findIndex(
+      reaction => reaction.type === 'like' && reaction.user.toString() === userId
+    );
+    if (reactionIndex === -1) {
+      comment.reactions.push({ user: req.user._id, type: 'like' });
+    } else {
+      comment.reactions.splice(reactionIndex, 1);
+    }
+
+    await project.save();
+    await project.populate('comments.user', 'name email');
+    await project.populate('comments.replies.user', 'name email');
+
+    res.json({
+      message: 'Reaction updated successfully',
+      project
+    });
+  } catch (error) {
+    console.error('Comment reaction error:', error);
+    res.status(500).json({ message: 'Server error updating reaction' });
   }
 });
 
