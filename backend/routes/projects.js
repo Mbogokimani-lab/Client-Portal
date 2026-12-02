@@ -180,7 +180,11 @@ router.put('/:id', [
   body('status')
     .optional()
     .isIn(['planning', 'in-progress', 'awaiting-client', 'review', 'completed', 'on-hold'])
-    .withMessage('Invalid status')
+    .withMessage('Invalid status'),
+  body('progress')
+    .optional()
+    .isInt({ min: 0, max: 100 })
+    .withMessage('Progress must be a whole number from 0 to 100')
 ], async (req, res) => {
   try {
     // Check validation errors
@@ -205,6 +209,18 @@ router.put('/:id', [
       if (req.body.priority) updateFields.priority = req.body.priority;
       if (req.body.status) updateFields.status = req.body.status;
       if (req.body.assignedTo) updateFields.assignedTo = req.body.assignedTo;
+      if (req.body.progress !== undefined) {
+        updateFields.progress = Number(req.body.progress);
+        if (updateFields.progress === 100) {
+          updateFields.status = 'completed';
+          updateFields.completedDate = project.completedDate || new Date();
+        } else {
+          if (updateFields.status === 'completed' || (!req.body.status && project.status === 'completed')) {
+            updateFields.status = 'in-progress';
+          }
+          updateFields.completedDate = null;
+        }
+      }
     } else {
       // Client can only update limited fields
       if (req.body.description !== undefined) updateFields.description = req.body.description;

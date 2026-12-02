@@ -193,6 +193,7 @@ const ManageProjects = () => {
       description: project.description || '',
       status: project.status,
       priority: project.priority,
+      progress: project.progress ?? 0,
       startDate: project.startDate ? new Date(project.startDate).toISOString().split('T')[0] : '',
       dueDate: project.dueDate ? new Date(project.dueDate).toISOString().split('T')[0] : '',
       budget: project.budget || ''
@@ -634,6 +635,29 @@ const ManageProjects = () => {
                       rows={3}
                       className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                     />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Project Progress (%)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="1"
+                      required
+                      value={formData.progress}
+                      onChange={(e) => {
+                        const progress = e.target.value;
+                        setFormData({
+                          ...formData,
+                          progress,
+                          status: Number(progress) === 100
+                            ? 'completed'
+                            : (formData.status === 'completed' ? 'in-progress' : formData.status)
+                        });
+                      }}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    />
+                    <p className="mt-1 text-sm text-gray-500">Set progress to 100% to mark the project complete.</p>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>

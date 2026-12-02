@@ -25,7 +25,7 @@ test('sends password reset email through Brevo with configured sender and fronte
   process.env.BREVO_API_KEY = 'test-api-key';
   process.env.SENDER_EMAIL = 'no-reply@example.com';
   process.env.BREVO_SENDER_NAME = 'Client Portal';
-  process.env.FRONTEND_URL = 'https://portal.example.com/';
+  process.env.FRONTEND_URL = 'https://clientportal-evo.vercel.app/';
 
   let request;
   global.fetch = async (url, options) => {
@@ -47,7 +47,7 @@ test('sends password reset email through Brevo with configured sender and fronte
   assert.equal(request.options.headers['api-key'], 'test-api-key');
   assert.deepEqual(payload.sender, { name: 'Client Portal', email: 'no-reply@example.com' });
   assert.deepEqual(payload.to, [{ email: 'client@example.com', name: 'Test Client' }]);
-  assert.match(payload.htmlContent, /https:\/\/portal\.example\.com\/reset-password\?token=test\.reset\.token/);
+  assert.match(payload.htmlContent, /https:\/\/clientportal-evo\.vercel\.app\/reset-password\?token=test\.reset\.token/);
   assert.match(payload.textContent, /test\.reset\.token/);
   assert.deepEqual(result, { messageId: 'test-message-id' });
 });

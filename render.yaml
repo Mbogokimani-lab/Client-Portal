@@ -20,6 +20,6 @@ services:
       - key: BREVO_SENDER_NAME
         value: Evo Tech
       - key: FRONTEND_URL
-        sync: false
+        value: https://clientportal-evo.vercel.app
       - key: CORS_ORIGINS
         sync: false
