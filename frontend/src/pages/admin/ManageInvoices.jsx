@@ -301,6 +301,25 @@ const ManageInvoices = () => {
     }
   };
 
+  const handleDownloadInvoice = async (invoice) => {
+    try {
+      const response = await axios.get(`/api/invoices/${invoice._id}/download`, {
+        responseType: 'blob'
+      });
+      const downloadUrl = window.URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `invoice-${invoice.invoiceNumber}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 1000);
+    } catch (error) {
+      console.error('Invoice download error:', error);
+      toast.error(error.response?.data?.message || 'Failed to download invoice');
+    }
+  };
+
   const filteredInvoices = invoices.filter(invoice => {
     const matchesSearch = invoice.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (invoice.description && invoice.description.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -623,7 +642,7 @@ const ManageInvoices = () => {
                         </button>
                       )}
                       <button
-                        onClick={() => window.open(`https://clientportalproduction.up.railway.app/api/invoices/${invoice._id}/download`, '_blank')}
+                        onClick={() => handleDownloadInvoice(invoice)}
                         className="text-gray-600 hover:text-gray-900"
                         title="Download PDF"
                       >

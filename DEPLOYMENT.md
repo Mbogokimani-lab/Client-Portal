@@ -1,76 +1,34 @@
-# Client Portal Deployment Guide
+# Deployment
 
-## 🚀 Production Setup Complete!
+## Frontend: Vercel
 
-Your frontend is now configured to work with the production backend at `https://clientportalproduction.up.railway.app`.
+Create a Vercel project with the `frontend` directory as its root. Vercel detects Vite; use `npm run build` and `dist` if prompted.
 
-## ✅ What's Been Updated
+The current Render backend URL is preconfigured. Set this Vercel environment variable for Production (and Preview if applicable) to override it when your Render service uses another URL:
 
-1. **Vite Configuration** (`frontend/vite.config.js`)
-   - Proxy now points to production backend
-   - All `/api` requests are forwarded to `https://clientportalproduction.up.railway.app`
+```env
+VITE_API_BASE_URL=https://<your-render-service>.onrender.com
+```
 
-2. **API Configuration** (`frontend/src/config/api.js`)
-   - Centralized API endpoint configuration
-   - Easy switching between development and production
+Redeploy after changing environment variables.
 
-3. **Documentation** (`frontend/README.md`)
-   - Complete setup and switching instructions
+## Backend: Render
 
-## 🧪 Testing the Production Setup
+Create a Render Blueprint from the repository using the root `render.yaml`. It creates a Node web service from `backend/`; alternatively, create a web service with `backend` as its root directory, `npm ci` as the build command, and `npm start` as the start command.
 
-1. **Start the frontend development server:**
-   ```bash
-   cd frontend
-   npm run dev
-   ```
+Set the Blueprint's required secret/environment values in Render:
 
-2. **Test the connection:**
-   - Open your browser to `http://localhost:3000`
-   - Try to log in or register
-   - All API calls will now go to your production backend
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `BREVO_API_KEY`
+- `SENDER_EMAIL` (must be a verified sender in Brevo)
+- `FRONTEND_URL` (the deployed Vercel origin, without a path)
+- `CORS_ORIGINS` (comma-separated allowed frontend origins; include Preview domains only if needed)
 
-## 🔄 Switching Back to Development
+`NODE_ENV` and `BREVO_SENDER_NAME` are set by the Blueprint. Render provides `PORT`.
 
-If you need to work with your local backend:
+The backend health check is `GET /api/health`. Verify it after deployment, then test registration, invoice email, and password reset using an account you control. The password reset email link expires after one hour.
 
-1. **Update `vite.config.js`:**
-   ```javascript
-   target: 'http://localhost:5000', // Change this line
-   ```
+## Local development
 
-2. **Update `src/config/api.js`:**
-   ```javascript
-   API_BASE_URL: 'http://localhost:5000', // Uncomment this
-   // API_BASE_URL: 'https://clientportalproduction.up.railway.app', // Comment this
-   ```
-
-## 🌐 Production Deployment
-
-When you're ready to deploy the frontend to production:
-
-1. **Build the production version:**
-   ```bash
-   cd frontend
-   npm run build
-   ```
-
-2. **Deploy the `dist` folder** to your hosting service (Vercel, Netlify, etc.)
-
-3. **Update the production frontend** to use the production backend directly (no proxy needed)
-
-## 📱 Current Status
-
-- ✅ **Frontend**: Configured for production backend
-- ✅ **Backend**: Running on Railway at `clientportalproduction.up.railway.app`
-- ✅ **Email Service**: Fixed with Resend test domain
-- ✅ **API Integration**: All endpoints working with production backend
-
-## 🎯 Next Steps
-
-1. **Test all functionality** with the production backend
-2. **Deploy frontend** to production hosting
-3. **Set up custom domain** for production frontend
-4. **Configure production email domain** in Resend
-
-Your Client Portal is now fully integrated with the production backend! 🎉
+Run the backend on port `5000` and frontend on port `3000`. Add backend configuration to `backend/.env`; set `FRONTEND_URL=http://localhost:3000`. No email secrets are required to run the frontend build, but email endpoints need valid Brevo credentials.

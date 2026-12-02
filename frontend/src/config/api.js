@@ -1,10 +1,9 @@
 // API Configuration
 const config = {
-    // Production API URL
-    API_BASE_URL: 'https://clientportalproduction.up.railway.app',
-
-    // Development API URL (uncomment for local development)
-    // API_BASE_URL: 'http://localhost:5000',
+    API_BASE_URL: import.meta.env.VITE_API_BASE_URL ||
+        (import.meta.env.DEV
+            ? 'http://localhost:5000'
+            : 'https://client-portal-backend-k6h5.onrender.com'),
 
     // API endpoints
     ENDPOINTS: {

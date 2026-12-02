@@ -59,10 +59,10 @@ const Statistics = () => {
 
       // Fetch data from multiple endpoints since the backend doesn't have a single /statistics endpoint
       const [overviewResponse, revenueResponse, projectsResponse, activityResponse] = await Promise.all([
-        axios.get('https://clientportalproduction.up.railway.app/api/statistics/overview'),
-        axios.get('https://clientportalproduction.up.railway.app/api/statistics/revenue'),
-        axios.get('https://clientportalproduction.up.railway.app/api/statistics/projects'),
-        axios.get('https://clientportalproduction.up.railway.app/api/statistics/activity')
+        axios.get('/api/statistics/overview'),
+        axios.get('/api/statistics/revenue'),
+        axios.get('/api/statistics/projects'),
+        axios.get('/api/statistics/activity')
       ]);
 
       // Create chart data from the available data

@@ -19,7 +19,7 @@ A full-stack client portal application built with modern web technologies for ma
 - **JWT** - JSON Web Token authentication
 
 ### Services
-- **Resend** - Email service
+- **Brevo** - Transactional email
 - **Cloudinary** - Cloud storage for files
 - **Multer** - File upload middleware
 
@@ -36,7 +36,7 @@ client-portal/
 ## 🛠️ Setup Instructions
 
 ### Prerequisites
-- Node.js (v16 or higher)
+- Node.js (v18 or higher)
 - MongoDB (local or Atlas)
 - npm or yarn
 
@@ -49,7 +49,11 @@ Create `.env` files in both frontend and backend directories:
 PORT=5000
 MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret_key
-RESEND_API_KEY=your_resend_api_key
+BREVO_API_KEY=your_brevo_api_key
+SENDER_EMAIL=your_verified_sender_email
+BREVO_SENDER_NAME=Evo Tech
+FRONTEND_URL=http://localhost:3000
+CORS_ORIGINS=http://localhost:3000
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
@@ -57,7 +61,7 @@ CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
 #### Frontend (.env)
 ```env
-VITE_API_URL=http://localhost:5000/api
+VITE_API_BASE_URL=http://localhost:5000
 ```
 
 ### Installation & Running
@@ -119,15 +123,11 @@ After first run, create an admin user:
 
 ## 🚀 Deployment
 
-### Backend Deployment
-- Deploy to Heroku, Railway, or any Node.js hosting
-- Set environment variables
-- Connect to MongoDB Atlas
-
-### Frontend Deployment
-- Build with `npm run build`
-- Deploy to Vercel, Netlify, or any static hosting
-- Update API URL in environment variables
+### Deployment
+- Deploy the backend to Render using the repository's `render.yaml`.
+- Deploy `frontend/` to Vercel and set `VITE_API_BASE_URL` to the Render service URL.
+- Configure MongoDB, Brevo, `FRONTEND_URL`, and `CORS_ORIGINS` in Render.
+- See [DEPLOYMENT.md](./DEPLOYMENT.md) for deployment steps.
 
 ## 📝 API Endpoints
 

@@ -115,7 +115,7 @@ const AdminSettings = () => {
     setLoadingUsers(true);
     try {
       console.log('Loading users...'); // Debug log
-      const response = await axios.get('https://clientportalproduction.up.railway.app/api/users');
+      const response = await axios.get('/api/users');
       console.log('Users API response:', response.data); // Debug log
       // Extract users array from response.data.users
       const usersArray = response.data.users || [];
@@ -166,7 +166,7 @@ const AdminSettings = () => {
     }
 
     try {
-      const response = await axios.post('https://clientportalproduction.up.railway.app/api/users', {
+      const response = await axios.post('/api/users', {
         name: newUser.name,
         email: newUser.email,
         role: newUser.role,
@@ -190,7 +190,7 @@ const AdminSettings = () => {
     e.preventDefault();
 
     try {
-      const response = await axios.put(`https://clientportalproduction.up.railway.app/api/users/${selectedUser._id}`, {
+      const response = await axios.put(`/api/users/${selectedUser._id}`, {
         name: editUser.name,
         email: editUser.email,
         role: editUser.role,
@@ -224,7 +224,7 @@ const AdminSettings = () => {
     }
 
     try {
-      const response = await axios.put(`https://clientportalproduction.up.railway.app/api/users/${selectedUser._id}/password`, {
+      const response = await axios.put(`/api/users/${selectedUser._id}/password`, {
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
       });
@@ -245,7 +245,7 @@ const AdminSettings = () => {
     }
 
     try {
-      await axios.delete(`https://clientportalproduction.up.railway.app/api/users/${userId}`);
+      await axios.delete(`/api/users/${userId}`);
       toast.success('User deleted successfully');
       loadUsers();
     } catch (error) {
@@ -256,7 +256,7 @@ const AdminSettings = () => {
 
   const handleToggleUserStatus = async (userId, currentStatus) => {
     try {
-      await axios.put(`https://clientportalproduction.up.railway.app/api/users/${userId}`, {
+      await axios.put(`/api/users/${userId}`, {
         isActive: !currentStatus
       });
 

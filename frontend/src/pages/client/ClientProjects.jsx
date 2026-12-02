@@ -29,7 +29,7 @@ const ClientProjects = () => {
 
   const fetchProjects = async () => {
     try {
-      const response = await axios.get('https://clientportalproduction.up.railway.app/api/projects');
+      const response = await axios.get('/api/projects');
       setProjects(response.data.projects || []);
     } catch (error) {
       console.error('Error fetching projects:', error);
@@ -47,7 +47,7 @@ const ClientProjects = () => {
     formData.append('projectId', projectId);
 
     try {
-      await axios.post('https://clientportalproduction.up.railway.app/api/files/upload', formData, {
+      await axios.post('/api/files/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       toast.success('File uploaded successfully');
@@ -64,7 +64,7 @@ const ClientProjects = () => {
     if (!newComment.trim()) return;
 
     try {
-      await axios.post(`https://clientportalproduction.up.railway.app/api/projects/${projectId}/comments`, {
+      await axios.post(`/api/projects/${projectId}/comments`, {
         content: newComment
       });
       toast.success('Comment added successfully');

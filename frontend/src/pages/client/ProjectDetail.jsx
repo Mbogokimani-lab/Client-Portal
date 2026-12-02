@@ -37,7 +37,7 @@ const ProjectDetail = () => {
   const fetchProject = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`https://clientportalproduction.up.railway.app/api/projects/${id}`);
+      const response = await axios.get(`/api/projects/${id}`);
       setProject(response.data);
     } catch (error) {
       console.error('Error fetching project:', error);
@@ -60,7 +60,7 @@ const ProjectDetail = () => {
 
     try {
       setUploadingFile(true);
-      await axios.post('https://clientportalproduction.up.railway.app/api/files/upload', formData, {
+      await axios.post('/api/files/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       toast.success('File uploaded successfully');
@@ -81,7 +81,7 @@ const ProjectDetail = () => {
     }
 
     try {
-      await axios.post(`https://clientportalproduction.up.railway.app/api/projects/${id}/comments`, {
+      await axios.post(`/api/projects/${id}/comments`, {
         content: newComment
       });
       toast.success('Comment added successfully');
@@ -95,7 +95,7 @@ const ProjectDetail = () => {
 
   const handleDownloadFile = async (fileId, fileName) => {
     try {
-      const response = await axios.get(`https://clientportalproduction.up.railway.app/api/files/${fileId}/download`, {
+      const response = await axios.get(`/api/files/${fileId}/download`, {
         responseType: 'blob'
       });
       
@@ -117,7 +117,7 @@ const ProjectDetail = () => {
     if (!window.confirm('Are you sure you want to delete this file?')) return;
 
     try {
-      await axios.delete(`https://clientportalproduction.up.railway.app/api/files/${fileId}`);
+      await axios.delete(`/api/files/${fileId}`);
       toast.success('File deleted successfully');
       fetchProject(); // Refresh project data
     } catch (error) {

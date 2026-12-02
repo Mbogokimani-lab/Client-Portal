@@ -27,7 +27,7 @@ const ManageClients = () => {
 
   const fetchClients = async () => {
     try {
-      const response = await axios.get(' https://clientportalproduction.up.railway.app/api/users/clients');
+      const response = await axios.get('/api/users/clients');
       setClients(response.data.clients || []);
     } catch (error) {
       toast.error('Failed to fetch clients');
@@ -40,7 +40,7 @@ const ManageClients = () => {
   const handleCreateClient = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('https://clientportalproduction.up.railway.app/api/users', {
+      const response = await axios.post('/api/users', {
         ...formData,
         role: 'client',
         password: 'tempPassword123' // Will be changed by user
@@ -58,7 +58,7 @@ const ManageClients = () => {
   const handleEditClient = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.put(`https://clientportalproduction.up.railway.app/api/users/${selectedClient._id}`, formData);
+      const response = await axios.put(`/api/users/${selectedClient._id}`, formData);
 
       setClients(clients.map(client =>
         client._id === selectedClient._id ? response.data : client
@@ -74,7 +74,7 @@ const ManageClients = () => {
   const handleDeleteClient = async (clientId) => {
     if (window.confirm('Are you sure you want to delete this client?')) {
       try {
-        await axios.delete(`https://clientportalproduction.up.railway.app/api/users/${clientId}`);
+        await axios.delete(`/api/users/${clientId}`);
         setClients(clients.filter(client => client._id !== clientId));
         toast.success('Client deleted successfully');
       } catch (error) {
@@ -86,7 +86,7 @@ const ManageClients = () => {
   const handleToggleStatus = async (clientId, currentStatus) => {
     try {
       const newStatus = !currentStatus;
-      const response = await axios.put(`https://clientportalproduction.up.railway.app/api/users/${clientId}`, { isActive: newStatus });
+      const response = await axios.put(`/api/users/${clientId}`, { isActive: newStatus });
 
       setClients(clients.map(client =>
         client._id === clientId ? response.data : client
