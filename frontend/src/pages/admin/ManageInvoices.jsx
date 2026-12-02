@@ -347,6 +347,7 @@ const ManageInvoices = () => {
 
   const formatPaymentMethod = (method) => {
     if (!method) return 'Not specified';
+    if (method === 'mpesa') return 'M-Pesa';
     return method.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
@@ -1430,6 +1431,18 @@ const ManageInvoices = () => {
                     className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                   />
                   <label htmlFor="cash" className="text-sm text-gray-700">Cash</label>
+                </div>
+                <div className="flex items-center">
+                  <input
+                    type="radio"
+                    id="mpesa"
+                    name="paymentMethod"
+                    value="mpesa"
+                    checked={paymentMethod === 'mpesa'}
+                    onChange={() => setPaymentMethod('mpesa')}
+                    className="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                  />
+                  <label htmlFor="mpesa" className="text-sm text-gray-700">M-Pesa</label>
                 </div>
               </div>
 

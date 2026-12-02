@@ -421,7 +421,7 @@ router.post('/:id/mark-paid', [
   requireInvoiceAccess,
   body('paymentMethod')
     .optional()
-    .isIn(['bank_transfer', 'credit_card', 'paypal', 'check', 'cash'])
+    .isIn(['bank_transfer', 'credit_card', 'paypal', 'check', 'cash', 'mpesa'])
     .withMessage('Invalid payment method')
 ], async (req, res) => {
   try {

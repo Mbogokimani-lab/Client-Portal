@@ -86,7 +86,7 @@ const InvoiceSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ['bank_transfer', 'credit_card', 'paypal', 'check', 'cash'],
+    enum: ['bank_transfer', 'credit_card', 'paypal', 'check', 'cash', 'mpesa'],
     default: 'bank_transfer'
   },
   notes: {
