@@ -7,7 +7,8 @@ const originalEnv = {
   BREVO_API_KEY: process.env.BREVO_API_KEY,
   SENDER_EMAIL: process.env.SENDER_EMAIL,
   BREVO_SENDER_NAME: process.env.BREVO_SENDER_NAME,
-  FRONTEND_URL: process.env.FRONTEND_URL
+  FRONTEND_URL: process.env.FRONTEND_URL,
+  NODE_ENV: process.env.NODE_ENV
 };
 
 after(() => {
@@ -22,6 +23,7 @@ after(() => {
 });
 
 test('sends password reset email through Brevo with configured sender and frontend URL', async () => {
+  process.env.NODE_ENV = 'production';
   process.env.BREVO_API_KEY = 'test-api-key';
   process.env.SENDER_EMAIL = 'no-reply@example.com';
   process.env.BREVO_SENDER_NAME = 'Client Portal';
@@ -50,6 +52,32 @@ test('sends password reset email through Brevo with configured sender and fronte
   assert.match(payload.htmlContent, /https:\/\/clientportal-evo\.vercel\.app\/reset-password\?token=test\.reset\.token/);
   assert.match(payload.textContent, /test\.reset\.token/);
   assert.deepEqual(result, { messageId: 'test-message-id' });
+});
+
+test('uses the production frontend for reset links when production FRONTEND_URL is localhost', async () => {
+  process.env.NODE_ENV = 'production';
+  process.env.BREVO_API_KEY = 'test-api-key';
+  process.env.SENDER_EMAIL = 'no-reply@example.com';
+  process.env.FRONTEND_URL = 'http://localhost:3000';
+
+  let request;
+  global.fetch = async (url, options) => {
+    request = { url, options };
+    return {
+      ok: true,
+      status: 201,
+      text: async () => JSON.stringify({ messageId: 'test-message-id' })
+    };
+  };
+
+  await EmailService.sendPasswordResetEmail(
+    { email: 'client@example.com', name: 'Test Client' },
+    'test.reset.token'
+  );
+  const payload = JSON.parse(request.options.body);
+
+  assert.match(payload.htmlContent, /https:\/\/clientportal-evo\.vercel\.app\/reset-password\?token=test\.reset\.token/);
+  assert.doesNotMatch(payload.htmlContent, /http:\/\/localhost:3000/);
 });
 
 test('fails explicitly when Brevo credentials are missing', async () => {

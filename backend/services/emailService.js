@@ -1,3 +1,5 @@
+const PRODUCTION_FRONTEND_URL = 'https://clientportal-evo.vercel.app';
+
 class EmailService {
   static async sendEmail(to, subject, html, text) {
     const apiKey = process.env.BREVO_API_KEY;
@@ -90,11 +92,25 @@ class EmailService {
    */
   static async sendPasswordResetEmail(user, resetToken) {
     try {
-      if (!process.env.FRONTEND_URL) {
+      let frontendUrl = process.env.FRONTEND_URL;
+      if (!frontendUrl && process.env.NODE_ENV === 'production') {
+        console.warn('FRONTEND_URL is not set in production; using the production frontend URL');
+        frontendUrl = PRODUCTION_FRONTEND_URL;
+      }
+
+      if (!frontendUrl) {
         throw new Error('FRONTEND_URL is required to send password reset emails');
       }
 
-      const resetUrl = new URL('/reset-password', process.env.FRONTEND_URL);
+      let frontendOrigin = new URL(frontendUrl);
+      const localHostnames = ['localhost', '127.0.0.1', '[::1]'];
+      if (process.env.NODE_ENV === 'production' &&
+        (localHostnames.includes(frontendOrigin.hostname) || frontendOrigin.hostname.endsWith('.localhost'))) {
+        console.warn('FRONTEND_URL points to localhost in production; using the production frontend URL');
+        frontendOrigin = new URL(PRODUCTION_FRONTEND_URL);
+      }
+
+      const resetUrl = new URL('/reset-password', frontendOrigin);
       resetUrl.searchParams.set('token', resetToken);
 
       return await this.sendEmail(
