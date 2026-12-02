@@ -26,7 +26,7 @@ const allowedOrigins = (process.env.CORS_ORIGINS || '')
 app.use(helmet());
 app.use(cors({
   origin: (origin, callback) => {
-    const localOrigins = ['http://localhost:5173', 'http://localhost:3000'];
+    const localOrigins = ['http://localhost:5173', 'http://localhost:3000', 'https://clientportal-evo.vercel.app/'];
     if (!origin || allowedOrigins.includes(origin) ||
       (process.env.NODE_ENV !== 'production' && localOrigins.includes(origin))) {
       return callback(null, true);
